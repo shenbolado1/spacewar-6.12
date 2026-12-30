@@ -15,10 +15,10 @@ jobs:
           curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
           chmod +x ~/bin/repo
           git config --global user.email ci@local; git config --global user.name ci
-          mkdir kernel_platform && cd kernel_platform
           ~/bin/repo init -u https://git.codelinaro.org/clo/la/kernelplatform/manifest.git -b release -m KERNEL.PLATFORM.5.0.r48-00400-kernel.0.xml --depth=1
           ~/bin/repo sync -c --no-tags --no-clone-bundle -j8
-          df -h; ls
+          ls kernel_platform/build_with_bazel.py
+          df -h; ls kernel_platform | head
       - name: Replace trees with fork branches
         run: |
           cd kernel_platform
@@ -28,7 +28,8 @@ jobs:
           mkdir -p qcom/opensource
           git clone --depth 1 -b devicetree-6.12 https://github.com/$GITHUB_REPOSITORY qcom/opensource/devicetree
           ln -sfn ../../../../../qcom/opensource/devicetree soc-repo/arch/arm64/boot/dts/vendor
-          ls -la; ls build_with_bazel.py prebuilts/clang/host/linux-x86/ || true
+          test -f build_with_bazel.py && test -f soc-repo/build_with_bazel.py
+          ls -la build_with_bazel.py; df -h
           df -h
       - name: Build
         run: |
