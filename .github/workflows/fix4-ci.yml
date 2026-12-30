@@ -36,8 +36,9 @@ jobs:
       - name: Install clang r563880c + kleaf glue
         run: |
           git clone --depth 1 -b build-6.12 https://github.com/$GITHUB_REPOSITORY /tmp/build-branch
-          git clone --depth 1 --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 /tmp/clang-prebuilt
+          git clone --depth 1 -b android-16.0.0_r4 --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 /tmp/clang-prebuilt
           git -C /tmp/clang-prebuilt sparse-checkout set clang-r563880c
+          test -d /tmp/clang-prebuilt/clang-r563880c
           mkdir -p kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c
           cp -a /tmp/clang-prebuilt/clang-r563880c/. kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/
           cp /tmp/build-branch/kleaf/clang-r563880c.BUILD.bazel kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/BUILD.bazel
