@@ -41,6 +41,8 @@ jobs:
           test -d /tmp/clang-prebuilt/clang-r563880c
           mkdir -p kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c
           cp -a /tmp/clang-prebuilt/clang-r563880c/. kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/
+          sed -i 's/_LIBCPP_HAS_MUSL_LIBC 0/_LIBCPP_HAS_MUSL_LIBC 1/' kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/include/x86_64-unknown-linux-gnu/c++/v1/__config_site
+          grep -H _LIBCPP_HAS_MUSL_LIBC $(find kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/include -name __config_site)
           cp /tmp/build-branch/kleaf/clang-r563880c.BUILD.bazel kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/BUILD.bazel
           for d in kernel_platform/build/kernel/kleaf/impl/toolchain kernel_platform/build/kernel/kleaf/toolchain; do if [ -d "$d" ]; then cp /tmp/build-branch/kleaf/versions.bzl /tmp/build-branch/kleaf/clang_toolchain.bzl "$d/"; fi; done
           kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/bin/clang --version
