@@ -18,6 +18,7 @@ jobs:
           ~/bin/repo init -u https://git.codelinaro.org/clo/la/kernelplatform/manifest.git -b release -m KERNEL.PLATFORM.5.0.r48-00400-kernel.0.xml --depth=1
           ~/bin/repo sync -c --no-tags --no-clone-bundle -j8
           ls kernel_platform/build_with_bazel.py
+          ls kernel_platform/prebuilts/clang/host/linux-x86/ || true
           df -h; ls kernel_platform | head
       - name: Replace trees with fork branches
         run: |
@@ -28,9 +29,20 @@ jobs:
           mkdir -p qcom/opensource
           git clone --depth 1 -b devicetree-6.12 https://github.com/$GITHUB_REPOSITORY qcom/opensource/devicetree
           ln -sfn ../../../../../qcom/opensource/devicetree soc-repo/arch/arm64/boot/dts/vendor
+          grep CLANG_VERSION common/build.config.constants || true
           test -f build_with_bazel.py && test -f soc-repo/build_with_bazel.py
           ls -la build_with_bazel.py; df -h
           df -h
+      - name: Install clang r563880c + kleaf glue
+        run: |
+          git clone --depth 1 -b build-6.12 https://github.com/$GITHUB_REPOSITORY /tmp/build-branch
+          git clone --depth 1 --filter=blob:none --sparse https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 /tmp/clang-prebuilt
+          git -C /tmp/clang-prebuilt sparse-checkout set clang-r563880c
+          mkdir -p kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c
+          cp -a /tmp/clang-prebuilt/clang-r563880c/. kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/
+          cp /tmp/build-branch/kleaf/clang-r563880c.BUILD.bazel kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/BUILD.bazel
+          for d in kernel_platform/build/kernel/kleaf/impl/toolchain kernel_platform/build/kernel/kleaf/toolchain; do if [ -d "$d" ]; then cp /tmp/build-branch/kleaf/versions.bzl /tmp/build-branch/kleaf/clang_toolchain.bzl "$d/"; fi; done
+          kernel_platform/prebuilts/clang/host/linux-x86/clang-r563880c/bin/clang --version
       - name: Build
         run: |
           cd kernel_platform
