@@ -1,0 +1,33 @@
+name: Build fix4 lahaina
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Free disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost
+          df -h
+      - name: Assemble kernel_platform from branches
+        run: |
+          mkdir -p kernel_platform && cd kernel_platform
+          git clone --depth 1 -b kernel-6.12 https://github.com/itsyvintsyspider/spacewar-6.12 common
+          git clone --depth 1 -b soc-6.12 https://github.com/$GITHUB_REPOSITORY soc-repo
+          git clone --depth 1 -b devicetree-6.12 https://github.com/itsyvintsyspider/spacewar-6.12 devicetree
+          git clone --depth 1 -b modules-6.12 https://github.com/itsyvintsyspider/spacewar-6.12 modules || true
+          git clone --depth 1 -b build-6.12 https://github.com/itsyvintsyspider/spacewar-6.12 build || true
+          ls -la; df -h
+      - name: Build
+        run: |
+          cd kernel_platform
+          python3 soc-repo/build_with_bazel.py -t lahaina perf --skip abl || python3 build_with_bazel.py -t lahaina perf --skip abl
+      - name: Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fix4-lahaina
+          path: |
+            kernel_platform/out/**/dist/*
+            kernel_platform/bazel-out/**/Image*
+          if-no-files-found: warn
